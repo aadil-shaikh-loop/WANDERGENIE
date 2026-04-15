@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WanderGenie | AI Travel Planner with Smart Search</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2f5 100%);
+            color: #1a2a3a;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.05);
+            transition: all 0.25s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 0.9rem 2rem;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Hamburger Menu Button */
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            font-size: 1.8rem;
+            color: #0f5c6b;
+            transition: all 0.3s;
+            z-index: 1001;
+        }
+        
+        .hamburger:hover {
+            color: #e88d67;
+            transform: scale(1.05);
+        }
+
+        .logo {
+            font-size: 1.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .logo:hover { transform: scale(1.02); }
+        .logo a {
+            text-decoration: none;
+            background: linear-gradient(130deg, #0f5c6b, #e88d67);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo i { color: #e88d67; margin-right: 8px; }
+
+        .nav-links {
+            display: flex;
+            gap: 1.8rem;
+            flex-wrap: wrap;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link {
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+            color: #2c3e50;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: #0f5c6b;
+            color: white;
+        }
+
+        /* Global search bar in nav */
+        .global-search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 60px;
+            padding: 0.4rem 1rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+            min-width: 220px;
+        }
+        .global-search-wrapper:focus-within {
+            border-color: #e88d67;
+            box-shadow: 0 0 0 2px rgba(232,141,103,0.2);
+        }
+        .global-search-wrapper i {
+            color: #8ba0b0;
+            margin-right: 8px;
+        }
+        #globalNavSearch {
+            border: none;
+            background: transparent;
+            padding: 0.5rem 0;
+            font-size: 0.85rem;
+            outline: none;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+        }
+        .search-suggestions {
+            position: absolute;
+            top: 48px;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+            z-index: 1100;
+            max-height: 280px;
+            overflow-y: auto;
+            display: none;
+        }
+        .search-suggestions.active {
+            display: block;
+        }
+        .suggestion-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f2f4;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .suggestion-item:hover {
+            background: #fef3e8;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            flex: 1;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 2.5rem 1rem 3rem;
+            background: rgba(255,248,240,0.5);
+            border-radius: 48px;
+            margin-bottom: 2rem;
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-family: 'Lora', serif;
+            color: #0f5c6b;
+        }
+        .search-bar {
+            max-width: 700px;
+            margin: 2rem auto 0;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .search-input, .date-input {
+            flex: 1;
+            min-width: 150px;
+            padding: 0.9rem 1.2rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            background: white;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            background: #e88d67;
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover {
+            background: #0f5c6b;
+            transform: translateY(-2px);
+        }
+
+        .destinations-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .destination-card {
+            padding: 1.2rem;
+            cursor: pointer;
+        }
+        .destination-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+        }
+        .badge {
+            display: inline-block;
+            background: #eef2ff;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            margin-right: 6px;
+            font-weight: 500;
+        }
+
+        .itinerary-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        .itinerary-day {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f0;
+        }
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            margin: 0.6rem 0;
+            background: #f9fbfd;
+            border-radius: 18px;
+            border-left: 4px solid #e88d67;
+        }
+        .destination-link {
+            display: inline-block;
+            background: #eef2fa;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .destination-link:hover {
+            background: #e88d67;
+            color: white;
+        }
+
+        .budget-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        .budget-slider {
+            width: 100%;
+            margin-top: 8px;
+            accent-color: #e88d67;
+        }
+        .pie-chart {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            margin: 1rem auto;
+            background: conic-gradient(#0f5c6b 0% 30%, #e88d67 30% 55%, #f4a261 55% 75%, #2a9d8f 75% 100%);
+        }
+        .map-container {
+            height: 460px;
+            background: #eef2f8;
+            border-radius: 28px;
+            overflow: hidden;
+        }
+        .map-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background: #d9e2ec;
+            text-align: center;
+            flex-direction: column;
+        }
+        .ai-chat {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 360px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1100;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .ai-chat.active { display: flex; }
+        .chat-header {
+            background: #0f5c6b;
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #fefcf9;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+        .fab-chat {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #e88d67;
+            width: 60px;
+            height: 60px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+            z-index: 1000;
+        }
+        
+        .toast-msg {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f5c6b;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            z-index: 1200;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+        .toast-msg.show { opacity: 1; }
+
+        /* Footer Styles */
+        .footer {
+            background: #1a2a3a;
+            color: #e2e8f0;
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 4rem;
+            border-top-left-radius: 32px;
+            border-top-right-radius: 32px;
+        }
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2.5rem;
+        }
+        .footer-section h3 {
+            color: #e88d67;
+            font-size: 1.3rem;
+            margin-bottom: 1.2rem;
+            font-weight: 600;
+        }
+        .footer-section h4 {
+            color: #f0f4f8;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .footer-section p {
+            margin-bottom: 0.8rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+        .footer-section i {
+            margin-right: 10px;
+            color: #e88d67;
+            width: 24px;
+        }
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .social-link {
+            display: inline-flex;
+            justify-content: space-between;
+            align-items: center;            
+            width: 38px;
+            height: 38px;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .social-link:hover {
+            transform: translateY(-3px);
+            color: white;
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .contact-item {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+        }
+        .newsletter-input {
+            display: flex;
+            margin-top: 1rem;
+        }
+        .newsletter-input input {
+            flex: 1;
+            padding: 0.7rem;
+            border: none;
+            border-radius: 40px 0 0 40px;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+        .newsletter-input button {
+            background: #e88d67;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 0 40px 40px 0;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .newsletter-input button:hover {
+            background: #0f5c6b;
+        }
+
+        /* ========== ENHANCED RESPONSIVE BREAKPOINTS ========== */
+        
+        /* Large Desktop (1200px and above) - default already set */
+        
+        /* Desktop (992px to 1199px) */
+        @media (max-width: 1199px) {
+            .destinations-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.25rem;
+            }
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .container {
+                padding: 1.5rem;
+            }
+        }
+        
+        /* Tablet Landscape (768px to 991px) */
+        @media (max-width: 991px) {
+            .destinations-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.25rem;
+            }
+            .itinerary-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .budget-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        /* Tablet Portrait and Mobile (767px and below) - Hamburger Active */
+        @media (max-width: 767px) {
+            .hamburger {
+                display: block;
+            }
+            
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background: rgba(255, 255, 255, 0.98);
+                backdrop-filter: blur(15px);
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: stretch;
+                padding: 5rem 1.5rem 2rem;
+                gap: 1rem;
+                box-shadow: -5px 0 30px rgba(0,0,0,0.15);
+                transition: right 0.3s ease;
+                z-index: 1000;
+                overflow-y: auto;
+            }
+            
+            .nav-links.active {
+                right: 0;
+            }
+            
+            .nav-link {
+                padding: 0.8rem 1rem;
+                text-align: center;
+                width: 100%;
+                font-size: 1rem;
+            }
+            
+            .global-search-wrapper {
+                width: 100%;
+                min-width: auto;
+                margin-top: 0.5rem;
+            }
+            
+            /* Overlay when menu is open */
+            .menu-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 999;
+                display: none;
+            }
+            
+            .menu-overlay.active {
+                display: block;
+            }
+            
+            .nav-container {
+                position: relative;
+            }
+            
+            .destinations-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+            .hero {
+                padding: 1.5rem 1rem 2rem;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+            .search-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-input, .date-input, .btn-primary {
+                width: 100%;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .destination-card {
+                padding: 0.8rem;
+            }
+            .destination-card img {
+                height: 160px;
+            }
+            .itinerary-day {
+                padding: 1rem;
+            }
+            .activity-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            .footer-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 1.5rem;
+            }
+            .contact-item {
+                justify-content: center;
+            }
+            .social-links {
+                justify-content: center;
+            }
+            .footer-section i {
+                margin-right: 5px;
+            }
+            .newsletter-input {
+                max-width: 300px;
+                margin: 1rem auto 0;
+            }
+        }
+        
+        /* Mobile Large (425px to 575px) */
+        @media (max-width: 575px) {
+            .destinations-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .hero h1 {
+                font-size: 1.5rem;
+            }
+            .section-title {
+                font-size: 1.3rem;
+            }
+            .glass-card {
+                border-radius: 20px;
+            }
+            .destination-card img {
+                height: 180px;
+            }
+            .pie-chart {
+                width: 180px;
+                height: 180px;
+            }
+            .map-container {
+                height: 350px;
+            }
+            .ai-chat {
+                width: 320px;
+                right: 1rem;
+                bottom: 1rem;
+            }
+            .fab-chat {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+                bottom: 1rem;
+                right: 1rem;
+            }
+            .footer {
+                padding: 2rem 1rem 1rem;
+            }
+            .footer-section h3 {
+                font-size: 1.2rem;
+            }
+            .footer-section h4 {
+                font-size: 1rem;
+            }
+        }
+        
+        /* Mobile Small (375px and below) */
+        @media (max-width: 375px) {
+            .hero h1 {
+                font-size: 1.3rem;
+            }
+            .btn-primary {
+                padding: 0.7rem 1.5rem;
+                font-size: 0.85rem;
+            }
+            .destination-card h3 {
+                font-size: 1rem;
+            }
+            .badge {
+                font-size: 0.7rem;
+                padding: 3px 8px;
+            }
+            .itinerary-day h4 {
+                font-size: 1rem;
+            }
+            .nav-links {
+                width: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="nav-bar">
+    <div class="nav-container">
+        <div class="logo" onclick="goToHome()">
+            <i class="fas fa-globe-americas"></i> 
+            <a href="javascript:void(0)">WanderGenie</a>
+        </div>
+        
+        <!-- Hamburger Button -->
+        <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <div class="nav-links" id="navLinks">
+            <div class="nav-link active" data-page="home">🏠 Home</div>
+            <div class="nav-link" data-page="destinations">🗺️ Destinations</div>
+            <div class="nav-link" data-page="itinerary">📅 Itinerary (AI)</div>
+            <div class="nav-link" data-page="budget">💰 Budget</div>
+            <div class="nav-link" data-page="map">📍 Map</div>
+            <!-- Global search integrated in nav bar -->
+            <div class="global-search-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="globalNavSearch" placeholder="Search places, cities...">
+                <div id="navSearchSuggestions" class="search-suggestions"></div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Menu Overlay for mobile -->
+<div id="menuOverlay" class="menu-overlay" onclick="closeMobileMenu()"></div>
+
+<div class="container">
+    <div id="home-page" class="page active">
+        <div class="hero">
+            <h1>✈️ You plan, we inspire.</h1>
+            <p style="font-size: 1.2rem; color: #4a6272;">Search any destination → AI builds a custom day-by-day plan</p>
+            <div class="search-bar">
+                <input type="text" id="destination-search" class="search-input" placeholder="e.g., Kyoto, Marrakech, Reykjavik" value="Paris, France">
+                <input type="date" id="start-date" class="date-input">
+                <input type="date" id="end-date" class="date-input">
+                <button class="btn-primary" onclick="generateItinerary()"><i class="fas fa-wand-magic"></i> Generate AI Itinerary</button>
+            </div>
+        </div>
+        <h2 style="margin: 2rem 0 1rem;">✨ Handpicked by fellow travelers</h2>
+        <div class="destinations-grid" id="popular-destinations"></div>
+    </div>
+
+    <div id="destinations-page" class="page">
+        <h2>🌎 Explore user-loved destinations</h2>
+        <div style="display: flex; gap: 1rem; margin: 1.5rem 0; flex-wrap: wrap;">
+            <select id="budget-filter" class="search-input" style="width: auto;">
+                <option value="all">💰 All budgets</option>
+                <option value="budget">Budget ($)</option>
+                <option value="moderate">Moderate ($$)</option>
+                <option value="luxury">Luxury ($$$)</option>
+            </select>
+            <select id="type-filter" class="search-input" style="width: auto;">
+                <option value="all">🌍 All vibes</option>
+                <option value="beach">🏖️ Beach</option>
+                <option value="city">🏙️ City</option>
+                <option value="adventure">⛰️ Adventure</option>
+                <option value="culture">🏛️ Culture</option>
+            </select>
+        </div>
+        <div class="destinations-grid" id="all-destinations"></div>
+    </div>
+
+    <div id="itinerary-page" class="page">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+            <h2><i class="fas fa-brain"></i> AI-Powered Itinerary</h2>
+            <button class="btn-primary" onclick="regenerateItinerary()"><i class="fas fa-sync-alt"></i> ✨ Regenerate with AI</button>
+        </div>
+        <div id="itinerary-content" class="itinerary-container">
+            <div class="glass-card" style="padding: 2rem; text-align: center; grid-column: span 2;">
+                🤖 Select a destination and generate your custom AI travel plan. <br>
+                <i class="fas fa-arrow-down"></i> Use the search bar on Home or any "Plan Trip" button.
+            </div>
+        </div>
+    </div>
+
+    <div id="budget-page" class="page">
+        <h2>💰 Personal budget planner</h2>
+        <div class="budget-container">
+            <div class="glass-card" style="padding: 2rem;">
+                <h3>✏️ Adjust your spending</h3>
+                <div class="budget-category"><label>🏨 Accommodation</label><input type="range" class="budget-slider" id="accommodation-budget" min="0" max="1200" value="450" step="10"></div>
+                <div class="budget-category"><label>✈️ Flights</label><input type="range" class="budget-slider" id="flights-budget" min="0" max="1000" value="320" step="10"></div>
+                <div class="budget-category"><label>🍽️ Food & dining</label><input type="range" class="budget-slider" id="food-budget" min="0" max="600" value="180" step="10"></div>
+                <div class="budget-category"><label>🎯 Activities & tours</label><input type="range" class="budget-slider" id="activities-budget" min="0" max="600" value="150" step="10"></div>
+                <div style="background:#f2f5f9; border-radius: 20px; padding: 1rem; margin-top: 1.5rem;">
+                    <strong>Total estimated: $<span id="total-budget">1100</span></strong>
+                </div>
+            </div>
+            <div class="glass-card" style="padding: 2rem; text-align: center;">
+                <h3>📊 Budget pie</h3>
+                <div class="pie-chart" id="pie-chart"></div>
+                <div id="budget-breakdown" style="margin-top: 1rem;"></div>
+                <button class="btn-primary" onclick="resetBudgetToRecommended()" style="margin-top: 1.2rem;"><i class="fas fa-chart-line"></i> Recommended ratios</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="map-page" class="page">
+        <h2>📍 Interactive destination map</h2>
+        <div class="map-container" id="map">
+            <div class="map-placeholder" id="mapPlaceholder">
+                <i class="fas fa-map-marked-alt" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                <p>🗺️ Click on any destination card below to see highlights</p>
+            </div>
+        </div>
+        <div class="destinations-grid" id="map-destinations" style="margin-top: 2rem;"></div>
+    </div>
+</div>
+
+<!-- FOOTER SECTION -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-section">
+            <h3><i class="fas fa-globe"></i> WanderGenie</h3>
+            <p>Your travel companion for smart itineraries, intelligent budgeting, and unforgettable journeys. Explore the world with confidence.</p>
+            <div class="social-links">
+                <a href="#" class="social-link" onclick="showToastMsg('🌐 Facebook page coming soon!')"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-link" onclick="showToastMsg('📸 Follow us on Instagram!')"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-link" onclick="showToastMsg('🐦 Twitter travel updates')"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-link" onclick="showToastMsg('📘 Join our travel community')"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-link" onclick="showToastMsg('🎥 YouTube travel vlogs')"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+        
+        <div class="footer-section">
+            <h4><i class="fas fa-address-card"></i> Contact Info</h4>
+            <div class="contact-item"><i class="fas fa-map-marker-alt"></i> 123 Travel Street, Suite 100, New York, NY 10001</div>
+            <div class="contact-item"><i class="fas fa-phone-alt"></i> +1 (800) 123-TRIP (8747)</div>
+            <div class="contact-item"><i class="fas fa-envelope"></i> hello@wandergenie.com</div>
+            <div class="contact-item"><i class="fas fa-clock"></i> Mon-Fri: 9AM - 8PM EST</div>
+        </div>
+        
+        <div class="footer-section">
+            <h4><i class="fas fa-paper-plane"></i> Stay Updated</h4>
+            <p>Get exclusive travel deals and AI tips straight to your inbox.</p>
+            <div class="newsletter-input">
+                <input type="email" id="newsletterEmail" placeholder="Your email address">
+                <button onclick="subscribeNewsletter()"><i class="fas fa-arrow-right"></i></button>
+            </div>
+            <p style="margin-top: 1rem; font-size: 0.8rem;">✉️ Official: support@wandergenie.com</p>
+        </div>
+        
+        <div class="footer-section">
+            <h4><i class="fas fa-info-circle"></i> Quick Links</h4>
+            <p><i class="fas fa-angle-right"></i> <a href="#" onclick="goToHome(); showToastMsg('🏠 Back to Home')" style="color:#cbd5e1; text-decoration:none;">About Us</a></p>
+            <p><i class="fas fa-angle-right"></i> <a href="#" onclick="showToastMsg('📋 Privacy policy')" style="color:#cbd5e1; text-decoration:none;">Privacy Policy</a></p>
+            <p><i class="fas fa-angle-right"></i> <a href="#" onclick="showToastMsg('📜 Terms of service')" style="color:#cbd5e1; text-decoration:none;">Terms of Service</a></p>
+            <p><i class="fas fa-angle-right"></i> <a href="#" onclick="showToastMsg('❓ FAQ')" style="color:#cbd5e1; text-decoration:none;">FAQs</a></p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2025 WanderGenie | Your Travel Planner. All rights reserved. | Crafted with <i class="fas fa-heart" style="color:#e88d67;"></i> for explorers worldwide</p>
+    </div>
+</footer>
+
+<div id="ai-chat" class="ai-chat">
+    <div class="chat-header" onclick="toggleChat()">
+        <i class="fas fa-robot"></i> Travel Assistant
+    </div>
+    <div class="chat-messages" id="chat-messages">
+        <div>🌟 Ask me anything about destinations, packing, or tips!</div>
+    </div>
+    <div class="chat-input">
+        <input type="text" id="chat-input" placeholder="e.g., best time to visit Bali?" style="flex:1; padding:0.6rem; border-radius:40px; border:1px solid #ddd;">
+        <button onclick="sendChatMessage()" style="background:#0f5c6b; border:none; border-radius:40px; padding:0 1rem; color:white;">Send</button>
+    </div>
+</div>
+<div class="fab-chat" onclick="toggleChat()">
+    <i class="fas fa-comment-dots"></i>
+</div>
+<div id="toastMessage" class="toast-msg">📍 Destination link ready</div>
+
+<script>
+    // ---------- DESTINATION DATABASE ----------
+    const destinations = [
+        { id: 1, name: "Paris, France", type: "city", budget: "luxury", price: 1250, image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=500", attractions: ["Eiffel Tower", "Louvre", "Seine Cruise"] },
+        { id: 2, name: "Bali, Indonesia", type: "beach", budget: "budget", price: 420, image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=500", attractions: ["Uluwatu", "Tegalalang", "Seminyak"] },
+        { id: 3, name: "Tokyo, Japan", type: "city", budget: "moderate", price: 880, image: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=500", attractions: ["Shibuya", "Senso-ji", "Shinjuku"] },
+        { id: 4, name: "New York, USA", type: "city", budget: "luxury", price: 1100, image: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=500", attractions: ["Central Park", "Broadway", "Brooklyn Bridge"] },
+        { id: 5, name: "Santorini, Greece", type: "beach", budget: "moderate", price: 780, image: "https://media.cntraveller.com/photos/611be9bb69410e829d87e0c2/16:9/w_1600,c_limit/Blue-domed-church-along-caldera-edge-in-Oia-Santorini-greece-conde-nast-traveller-11aug17-iStock.jpg", attractions: ["Oia Sunset", "Red Beach", "Fira"] },
+        { id: 6, name: "Swiss Alps, Switzerland", type: "adventure", budget: "luxury", price: 1650, image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=500", attractions: ["Jungfraujoch", "Interlaken", "Ski slopes"] },
+        { id: 7, name: "Rome, Italy", type: "culture", budget: "moderate", price: 650, image: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=500", attractions: ["Colosseum", "Vatican", "Trevi Fountain"] },
+        { id: 8, name: "Phuket, Thailand", type: "beach", budget: "budget", price: 380, image: "https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?w=500", attractions: ["Phi Phi", "Big Buddha", "Patong"] },
+        { id: 9, name: "Cusco, Peru", type: "adventure", budget: "budget", price: 520, image: "https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=500", attractions: ["Machu Picchu", "Sacred Valley", "Plaza de Armas"] },
+        { id: 10, name: "Marrakech, Morocco", type: "culture", budget: "budget", price: 490, image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/30/9d/92/7a/caption.jpg?w=1200&h=-1&s=1&cx=1920&cy=1080&chk=v1_809ada3581f73ea031b9", attractions: ["Jemaa el-Fnaa", "Bahia Palace", "Souks"] },
+        { id: 11, name: "Cancun , Mexico", type: "aventure", budget: "budget", price: 600, image: "https://images.contentstack.io/v3/assets/blt06f605a34f1194ff/blt6ed2879a50add03b/646b91460c2fbc205b0ffb9d/Cancun.webp?fit=crop&disable=upscale&auto=webp&quality=60&crop=smart&width=1600&height=900", attractions: ["Playa Delfines", "ancient Mayan ruins at Chichén Itzá and El Rey"] },
+        { id: 12, name: "Lisbon , Portugal", type: "culture", budget: "budget", price: 700, image: "https://images.contentstack.io/v3/assets/blt06f605a34f1194ff/bltb2f4bd6ac1eb8ad6/646bd25e97ca9e45bbf76660/Lisbon.webp?fit=crop&disable=upscale&auto=webp&quality=60&crop=smart&width=1600&height=900", attractions: ["Jerónimos Monastery", "Castelo de São Jorge", "Praça do Comércio"] }
+    ];
+
+    let currentDestinationObj = null;
+    let currentItinerary = null;
+
+    // Mobile Menu Functions
+    function toggleMobileMenu() {
+        const navLinks = document.getElementById('navLinks');
+        const overlay = document.getElementById('menuOverlay');
+        const hamburgerIcon = document.querySelector('#hamburgerBtn i');
+        
+        navLinks.classList.toggle('active');
+        overlay.classList.toggle('active');
+        
+        // Change hamburger icon to X when open
+        if (navLinks.classList.contains('active')) {
+            hamburgerIcon.classList.remove('fa-bars');
+            hamburgerIcon.classList.add('fa-times');
+            document.body.style.overflow = 'hidden';
+        } else {
+            hamburgerIcon.classList.remove('fa-times');
+            hamburgerIcon.classList.add('fa-bars');
+            document.body.style.overflow = '';
+        }
+    }
+    
+    function closeMobileMenu() {
+        const navLinks = document.getElementById('navLinks');
+        const overlay = document.getElementById('menuOverlay');
+        const hamburgerIcon = document.querySelector('#hamburgerBtn i');
+        
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+        hamburgerIcon.classList.remove('fa-times');
+        hamburgerIcon.classList.add('fa-bars');
+        document.body.style.overflow = '';
+    }
+    
+    // Close menu when a nav link is clicked
+    function closeMenuOnLinkClick() {
+        if (window.innerWidth <= 767) {
+            closeMobileMenu();
+        }
+    }
+
+    // AI itinerary generator (only AI part)
+    function generateAIItinerary(destinationName, days, userDestinationObj = null) {
+        const activitiesPool = [
+            { name: "🏛️ Landmark discovery tour", cost: 38, duration: 2.5, timeSlot: "Morning" },
+            { name: "🍜 Local food market & street eats", cost: 22, duration: 2, timeSlot: "Lunch" },
+            { name: "🏞️ Scenic viewpoint hike", cost: 12, duration: 3, timeSlot: "Afternoon" },
+            { name: "🎨 Art & history museum visit", cost: 28, duration: 2, timeSlot: "Morning" },
+            { name: "🚤 Sunset boat or cruise", cost: 45, duration: 2, timeSlot: "Evening" },
+            { name: "🛍️ Boutique & artisan shopping", cost: 35, duration: 1.5, timeSlot: "Afternoon" },
+            { name: "🧘 Wellness / yoga session", cost: 25, duration: 1, timeSlot: "Morning" },
+            { name: "🍷 Cooking class or wine tasting", cost: 58, duration: 3, timeSlot: "Evening" }
+        ];
+        const themes = ["Cultural immersion", "Adventure & nature", "Relaxation & indulgence", "Foodie exploration"];
+        const itineraryDays = [];
+        for(let i=1; i<=days; i++) {
+            const theme = themes[(i-1) % themes.length] + (i===days ? " · farewell" : "");
+            const dailyActs = [];
+            const numActs = Math.min(3 + (i%2), 4);
+            const shuffled = [...activitiesPool].sort(() => 0.4 - Math.random());
+            let totalCostDay = 0;
+            for(let a=0; a<numActs; a++) {
+                const act = { ...shuffled[a%shuffled.length] };
+                const hourOffset = a*3;
+                act.time = `${9 + hourOffset}:00`;
+                dailyActs.push(act);
+                totalCostDay += act.cost;
+            }
+            itineraryDays.push({ day: i, theme: theme, activities: dailyActs, totalCost: totalCostDay });
+        }
+        const specialNote = `✨ AI insight: Based on ${destinationName}'s culture, this ${days}-day plan blends iconic spots with hidden gems.`;
+        return { destination: destinationName, days: itineraryDays, totalCost: itineraryDays.reduce((s,d)=>s+d.totalCost,0), aiNote: specialNote };
+    }
+
+    function showToastMsg(text) {
+        const toast = document.getElementById('toastMessage');
+        toast.textContent = text;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function subscribeNewsletter() {
+        const email = document.getElementById('newsletterEmail').value;
+        if(email && email.includes('@')) { 
+            showToastMsg(`📧 Thanks! ${email} subscribed to WanderGenie newsletter`); 
+            document.getElementById('newsletterEmail').value = ''; 
+        } else showToastMsg('Please enter a valid email address');
+    }
+
+    // GENERATE ITINERARY with destination link popup
+    async function generateItinerary() {
+        const destName = document.getElementById('destination-search').value.trim();
+        if(!destName) { alert("Please enter a destination name"); return; }
+        const startDate = document.getElementById('start-date').value;
+        const endDate = document.getElementById('end-date').value;
+        let days = 3;
+        if(startDate && endDate) {
+            const s = new Date(startDate), e = new Date(endDate);
+            if(!isNaN(s) && !isNaN(e)) days = Math.min(7, Math.max(1, Math.ceil((e - s) / (1000*60*60*24))));
+        }
+        let matched = destinations.find(d => d.name.toLowerCase().includes(destName.toLowerCase()));
+        if(!matched) matched = { name: destName, attractions: ["Popular spots", "Local cuisine"] };
+        currentDestinationObj = matched;
+        const aiPlan = generateAIItinerary(matched.name, days, matched);
+        currentItinerary = aiPlan;
+        displayItinerary(aiPlan);
+        
+        // Show popup message with destination link
+        showToastMsg(`📍 ${matched.name} itinerary ready! Click the link below in itinerary card.`);
+        
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('itinerary-page').classList.add('active');
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        document.querySelector('.nav-link[data-page="itinerary"]').classList.add('active');
+        closeMenuOnLinkClick();
+    }
+
+    function displayItinerary(itinerary) {
+        const container = document.getElementById('itinerary-content');
+        const destLink = `<div class="destination-link" onclick="openDestinationDetails('${itinerary.destination}')"><i class="fas fa-map-marker-alt"></i> 🔗 Explore ${itinerary.destination} — click for attractions & tips</div>`;
+        container.innerHTML = `
+            <div class="glass-card" style="padding: 1.5rem;">
+                <h3><i class="fas fa-map-pin"></i> ${itinerary.destination}</h3>
+                <p><strong>💰 AI estimated activities cost:</strong> $${itinerary.totalCost}</p>
+                <p style="background:#eef2ff; padding:0.5rem; border-radius: 16px;">🤖 ${itinerary.aiNote}</p>
+                ${destLink}
+                <div id="itineraryDaysList" style="margin-top: 1rem;"></div>
+            </div>
+            <div class="glass-card" style="padding: 1.5rem;">
+                <h3>🌟 AI Travel intelligence</h3>
+                <ul style="margin-top: 1rem; list-style: none;">
+                    <li><i class="fas fa-cloud-sun"></i> Best season: ${itinerary.destination.includes("Paris") ? "Spring & Fall" : "Shoulder months"}</li>
+                    <li><i class="fas fa-language"></i> Local tip: Learn basic greetings for richer connections</li>
+                    <li><i class="fas fa-walking"></i> AI suggests: book key attractions in advance</li>
+                </ul>
+                <button class="btn-primary" style="margin-top: 1rem; width:100%" onclick="regenerateItinerary()"><i class="fas fa-sync-alt"></i> Regenerate AI plan</button>
+            </div>
+        `;
+        const daysDiv = document.getElementById('itineraryDaysList');
+        daysDiv.innerHTML = itinerary.days.map(day => `
+            <div class="itinerary-day">
+                <h4>📅 Day ${day.day} · ${day.theme}</h4>
+                ${day.activities.map(act => `<div class="activity-item"><span>🕐 ${act.time} — ${act.name}</span><span>💰 $${act.cost}</span></div>`).join('')}
+                <p style="margin-top: 10px; font-weight: 600;">Daily activity cost: $${day.totalCost}</p>
+            </div>
+        `).join('');
+    }
+
+    function openDestinationDetails(destName) {
+        const found = destinations.find(d => d.name.toLowerCase() === destName.toLowerCase());
+        if(found) {
+            const attractionsList = found.attractions.join(', ');
+            alert(`✨ ${found.name}\n⭐ Top attractions: ${attractionsList}\n💰 Avg price: $${found.price}\n🌍 Type: ${found.type}\nUse the map page to explore more!`);
+            showToastMsg(`📍 Check ${found.name} on Map page`);
+        } else {
+            alert(`📍 ${destName} — a wonderful destination! Try searching again for custom AI planning.`);
+        }
+    }
+
+    function regenerateItinerary() {
+        if(currentDestinationObj) {
+            const start = document.getElementById('start-date').value;
+            const end = document.getElementById('end-date').value;
+            let days = 3;
+            if(start && end) {
+                const s = new Date(start), e = new Date(end);
+                if(!isNaN(s) && !isNaN(e)) days = Math.min(7, Math.max(1, Math.ceil((e - s) / (1000*60*60*24))));
+            }
+            const newPlan = generateAIItinerary(currentDestinationObj.name, days, currentDestinationObj);
+            currentItinerary = newPlan;
+            displayItinerary(newPlan);
+            showToastMsg(`🔄 AI regenerated itinerary for ${currentDestinationObj.name}`);
+        } else { alert("Please generate an itinerary first."); }
+    }
+
+    // ---------- GLOBAL SEARCH (nav bar) + places to visit ----------
+    function updateGlobalSearchSuggestions() {
+        const query = document.getElementById('globalNavSearch').value.trim().toLowerCase();
+        const suggestionsDiv = document.getElementById('navSearchSuggestions');
+        if(!query) {
+            suggestionsDiv.classList.remove('active');
+            return;
+        }
+        const filtered = destinations.filter(d => d.name.toLowerCase().includes(query) || d.attractions.some(a => a.toLowerCase().includes(query)));
+        if(filtered.length === 0) {
+            suggestionsDiv.innerHTML = `<div class="suggestion-item">🤷 No matching places found</div>`;
+            suggestionsDiv.classList.add('active');
+            return;
+        }
+        suggestionsDiv.innerHTML = filtered.map(d => `
+            <div class="suggestion-item" onclick="selectDestinationFromSearch('${d.name}')">
+                <i class="fas fa-map-pin"></i> <strong>${d.name}</strong> — ${d.type} · ${d.attractions.slice(0,2).join(', ')}
+            </div>
+        `).join('');
+        suggestionsDiv.classList.add('active');
+    }
+
+    function selectDestinationFromSearch(destName) {
+        document.getElementById('globalNavSearch').value = destName;
+        document.getElementById('navSearchSuggestions').classList.remove('active');
+        document.getElementById('destination-search').value = destName;
+        generateItinerary();
+        showToastMsg(`✨ Generating AI itinerary for ${destName}`);
+        closeMenuOnLinkClick();
+    }
+
+    // Close suggestions on click outside
+    document.addEventListener('click', function(e) {
+        const wrapper = document.querySelector('.global-search-wrapper');
+        if(!wrapper.contains(e.target)) {
+            document.getElementById('navSearchSuggestions').classList.remove('active');
+        }
+    });
+
+    // ---------- LOAD DESTINATION UI ----------
+    function loadPopularDestinations() {
+        const grid = document.getElementById('popular-destinations');
+        grid.innerHTML = destinations.slice(0, 6).map(d => `
+            <div class="destination-card glass-card" onclick="quickPlan(${d.id})">
+                <img src="${d.image}" alt="${d.name}">
+                <h3>${d.name}</h3>
+                <div><span class="badge">${d.type}</span><span class="badge">${d.budget}</span></div>
+                <p>💰 from $${d.price}</p>
+                <button class="btn-primary" style="margin-top: 12px;" onclick="event.stopPropagation(); quickPlan(${d.id})">✨ AI Plan</button>
+            </div>
+        `).join('');
+    }
+
+    function loadDestinations() {
+        const budgetFilter = document.getElementById('budget-filter').value;
+        const typeFilter = document.getElementById('type-filter').value;
+        let filtered = destinations;
+        if(budgetFilter !== 'all') filtered = filtered.filter(d => d.budget === budgetFilter);
+        if(typeFilter !== 'all') filtered = filtered.filter(d => d.type === typeFilter);
+        const grid = document.getElementById('all-destinations');
+        grid.innerHTML = filtered.map(d => `
+            <div class="destination-card glass-card" onclick="quickPlan(${d.id})">
+                <img src="${d.image}" alt="${d.name}">
+                <h3>${d.name}</h3>
+                <div><span class="badge">${d.type}</span><span class="badge">${d.budget}</span></div>
+                <button class="btn-primary" style="margin-top: 10px;" onclick="event.stopPropagation(); quickPlan(${d.id})"><i class="fas fa-robot"></i> AI itinerary</button>
+            </div>
+        `).join('');
+    }
+
+    function quickPlan(destId) {
+        const dest = destinations.find(d => d.id === destId);
+        if(dest) {
+            document.getElementById('destination-search').value = dest.name;
+            generateItinerary();
+        }
+        closeMenuOnLinkClick();
+    }
+
+    function loadMapDestinations() {
+        const grid = document.getElementById('map-destinations');
+        grid.innerHTML = destinations.map(d => `
+            <div class="destination-card glass-card" onclick="showOnMap(${d.id})">
+                <h3>${d.name}</h3>
+                <p>✨ ${d.attractions.slice(0,2).join(', ')}</p>
+                <button class="btn-primary" style="margin-top: 8px;" onclick="event.stopPropagation(); quickPlan(${d.id})">🗺️ AI Itinerary</button>
+            </div>
+        `).join('');
+    }
+
+    function showOnMap(destId) {
+        const dest = destinations.find(d => d.id === destId);
+        const mapDiv = document.getElementById('mapPlaceholder');
+        mapDiv.innerHTML = `<div style="text-align:center; padding:1rem;"><i class="fas fa-location-dot" style="font-size: 2.5rem; color:#e88d67;"></i><h3>${dest.name}</h3><p>⭐ Must-see: ${dest.attractions.slice(0,3).join(' • ')}</p><button class="btn-primary" onclick="quickPlan(${dest.id})">Generate AI Trip →</button></div>`;
+        closeMenuOnLinkClick();
+    }
+
+    // budget functions
+    function updateBudget() {
+        const acc = +document.getElementById('accommodation-budget').value;
+        const flights = +document.getElementById('flights-budget').value;
+        const food = +document.getElementById('food-budget').value;
+        const act = +document.getElementById('activities-budget').value;
+        const total = acc+flights+food+act;
+        document.getElementById('total-budget').innerText = total;
+        const pctAcc = total ? (acc/total*100) : 0;
+        const pctFl = total ? (flights/total*100) : 0;
+        const pctFood = total ? (food/total*100) : 0;
+        const pctAct = total ? (act/total*100) : 0;
+        document.getElementById('pie-chart').style.background = `conic-gradient(#0f5c6b 0% ${pctAcc}%, #e88d67 ${pctAcc}% ${pctAcc+pctFl}%, #f4a261 ${pctAcc+pctFl}% ${pctAcc+pctFl+pctFood}%, #2a9d8f ${pctAcc+pctFl+pctFood}% 100%)`;
+        document.getElementById('budget-breakdown').innerHTML = `<p>🏨 Accommodation $${acc} (${pctAcc.toFixed(1)}%)</p><p>✈️ Flights $${flights} (${pctFl.toFixed(1)}%)</p><p>🍽️ Food $${food} (${pctFood.toFixed(1)}%)</p><p>🎯 Activities $${act} (${pctAct.toFixed(1)}%)</p>`;
+    }
+    function resetBudgetToRecommended() {
+        const total = +document.getElementById('total-budget').innerText;
+        if(total>0) {
+            document.getElementById('accommodation-budget').value = Math.floor(total*0.35);
+            document.getElementById('flights-budget').value = Math.floor(total*0.25);
+            document.getElementById('food-budget').value = Math.floor(total*0.2);
+            document.getElementById('activities-budget').value = Math.floor(total*0.2);
+            updateBudget();
+        } else updateBudget();
+    }
+
+    function sendChatMessage() {
+        const input = document.getElementById('chat-input');
+        const msg = input.value.trim();
+        if(!msg) return;
+        const chatDiv = document.getElementById('chat-messages');
+        chatDiv.innerHTML += `<div><strong>You:</strong> ${msg}</div>`;
+        setTimeout(() => {
+            let reply = "💡 For AI itineraries, use the search bar on Home or nav search! I can give destination tips.";
+            if(msg.toLowerCase().includes("budget")) reply = "💰 Adjust sliders on Budget page! Use recommended ratios for smart splits.";
+            else if(msg.toLowerCase().includes("itinerary")) reply = "🤖 Itineraries are generated by AI. Just search any destination and click 'Generate AI Itinerary'!";
+            else reply = `✨ Great question about "${msg}". Try using the global search (🔍) in the navbar to discover places.`;
+            chatDiv.innerHTML += `<div><strong>🤖 Assistant:</strong> ${reply}</div>`;
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }, 300);
+        input.value = '';
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+
+    function toggleChat() { document.getElementById('ai-chat').classList.toggle('active'); }
+    function goToHome() {
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        document.getElementById('home-page').classList.add('active');
+        document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+        document.querySelector('.nav-link[data-page="home"]').classList.add('active');
+        closeMenuOnLinkClick();
+    }
+
+    // event listeners
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+            const page = link.dataset.page;
+            if(!page) return;
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`${page}-page`).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+            if(page === 'destinations') loadDestinations();
+            if(page === 'map') { loadMapDestinations(); showOnMap(1); }
+            closeMenuOnLinkClick();
+        });
+    });
+    document.getElementById('budget-filter')?.addEventListener('change', loadDestinations);
+    document.getElementById('type-filter')?.addEventListener('change', loadDestinations);
+    document.querySelectorAll('.budget-slider').forEach(s => s.addEventListener('input', updateBudget));
+    document.getElementById('chat-input')?.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendChatMessage(); });
+    document.getElementById('globalNavSearch')?.addEventListener('input', updateGlobalSearchSuggestions);
+
+    loadPopularDestinations();
+    loadDestinations();
+    updateBudget();
+    loadMapDestinations();
+</script>
+</body>
+</html>
